@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de Automação — Soutag × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand: #00B5A5; --brand-dark: #007A70; --brand-light: #D9F5F2; --brand-mid: #5FC8BD;
+  --accent: #FF6B35;
+  --ch-orange: #FF8C42; --ch-orange-light: #FFF5EE;
+  --green: #10B981; --green-light: #ECFDF5;
+  --blue: #3B82F6; --blue-light: #EFF6FF;
+  --red: #EF4444; --red-light: #FEE2E2;
+  --dark: #0A2B28; --gray: #6B7280;
+  --gray-light: #F7FAFA; --gray-border: #E2EBE9;
+  --white: #FFFFFF; --text: #0A2B28;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--gray-light); color:var(--text); min-height:100vh; }
+.site-header { background:var(--white); border-bottom:1px solid var(--gray-border); padding:0 2rem;
+  display:flex; align-items:center; justify-content:space-between; height:72px; position:sticky; top:0; z-index:100; }
+.logos { display:flex; align-items:center; gap:1.25rem; }
+.logo-img-soutag { height:44px; width:auto; display:block; }
+.logo-img-ch { height:32px; width:auto; display:block; }
+.logo-sep { width:1px; height:32px; background:var(--gray-border); }
+.header-badge { background:var(--brand-light); color:var(--brand-dark); font-size:0.75rem; font-weight:600; padding:0.3rem 0.75rem; border-radius:20px; letter-spacing:0.02em; }
+.nav-tabs { background:var(--white); border-bottom:1px solid var(--gray-border); display:flex; padding:0 2rem; overflow-x:auto; }
+.nav-tab { padding:0.875rem 1.25rem; font-size:0.85rem; font-weight:500; color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap;
+  transition:all 0.2s; background:none; border:none; font-family:'DM Sans',sans-serif; }
+.nav-tab:hover { color:var(--brand); }
+.nav-tab.active { color:var(--brand); border-bottom:2px solid var(--brand); font-weight:600; }
+.main { max-width:1100px; margin:0 auto; padding:2.5rem 2rem; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.section-header { margin-bottom:2rem; }
+.section-title { font-size:1.5rem; font-weight:700; color:var(--text); letter-spacing:-0.02em; }
+.section-subtitle { font-size:0.875rem; color:var(--gray); margin-top:0.35rem; }
+.section-rule { width:32px; height:3px; background:var(--brand); border-radius:2px; margin-top:0.6rem; }
+.hero-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr; gap:1rem; margin-bottom:1rem; }
+.hero-grid.cols-4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+.hero-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.4rem; position:relative; overflow:hidden; }
+.hero-card.featured { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-color:transparent; }
+.hero-card .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.5rem; }
+.hero-card.featured .label { color:rgba(255,255,255,0.75); }
+.hero-card .value { font-size:1.9rem; font-weight:700; color:var(--text); letter-spacing:-0.03em; line-height:1; }
+.hero-card.featured .value { color:white; font-size:2.2rem; }
+.hero-card .sub { font-size:0.75rem; color:var(--gray); margin-top:0.4rem; }
+.hero-card.featured .sub { color:rgba(255,255,255,0.75); }
+.accent-bar { position:absolute; bottom:0; left:0; height:3px; width:100%; background:var(--brand); border-radius:0 0 14px 14px; }
+.hero-card.featured .accent-bar { background:rgba(255,255,255,0.3); }
+.sc-sel-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; }
+.sc-sel-btn { padding:0.35rem 0.9rem; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer;
+  border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.sc-sel-btn:hover { border-color:var(--brand); color:var(--brand); }
+.sc-sel-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.brand-info-box { background:var(--brand-light); border-left:3px solid var(--brand); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-bottom:2rem; font-size:0.85rem; color:var(--brand-dark); display:flex; align-items:flex-start; gap:1rem; }
+.comp-section { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.75rem; }
+.comp-title { font-size:1rem; font-weight:700; margin-bottom:0.25rem; }
+.comp-sub { font-size:0.8rem; color:var(--gray); margin-bottom:1.5rem; }
+.bar-row { display:flex; align-items:center; gap:1rem; margin-bottom:0.875rem; }
+.bar-label { font-size:0.8rem; font-weight:500; color:var(--text); width:260px; flex-shrink:0; }
+.bar-track { flex:1; height:28px; background:var(--gray-light); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:0.75rem; }
+.bar-fill span { font-size:0.72rem; font-weight:600; color:white; white-space:nowrap; }
+.bar-pct { font-size:0.85rem; font-weight:700; color:var(--text); width:48px; text-align:right; }
+.bar-tag { font-size:0.7rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:4px; width:102px; text-align:center; }
+.bar-tag.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.bar-tag.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.bar-tag.visualizacao { background:var(--blue-light); color:var(--blue); }
+.bar-tag.ruido { background:var(--red-light); color:var(--red); }
+.bar-tag.outros { background:#f3f4f6; color:#6b7280; }
+.info-box { background:var(--green-light); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.875rem; color:var(--text); }
+.info-box strong { color:var(--green); }
+.audit-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+.ticket-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; overflow:hidden; }
+.ticket-head { padding:0.875rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--gray-border); background:var(--gray-light); }
+.ticket-tag-label { font-size:0.72rem; font-weight:700; font-family:'DM Mono',monospace; color:var(--gray); letter-spacing:0.02em; }
+.ticket-badge { font-size:0.68rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:20px; white-space:nowrap; }
+.ticket-badge.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.ticket-badge.visualizacao { background:var(--blue-light); color:var(--blue); }
+.ticket-badge.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.ticket-badge.ruido { background:var(--red-light); color:var(--red); }
+.ticket-body { padding:1.25rem; }
+.ticket-chat { margin-bottom:1rem; display:flex; flex-direction:column; gap:0.5rem; }
+.msg-row { display:flex; gap:0.5rem; align-items:flex-start; }
+.msg-row.right { flex-direction:row-reverse; }
+.msg-bubble { font-size:0.8rem; line-height:1.45; padding:0.5rem 0.75rem; border-radius:12px; max-width:85%; }
+.msg-bubble.client { background:#f0f2f5; color:var(--text); border-radius:12px 12px 12px 4px; }
+.msg-bubble.agent { background:var(--brand-light); color:var(--brand-dark); border-radius:12px 12px 4px 12px; }
+.msg-who { font-size:0.65rem; color:var(--gray); margin-top:0.15rem; white-space:nowrap; }
+.ticket-why { background:var(--gray-light); border-radius:8px; padding:0.75rem 1rem; font-size:0.78rem; color:var(--gray); line-height:1.5; border-left:3px solid var(--brand); }
+.ticket-why strong { color:var(--brand-dark); }
+.ctrl-btn { width:36px; height:36px; border-radius:50%; border:2px solid var(--brand); background:white; color:var(--brand); font-size:1.2rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.ctrl-btn:hover { background:var(--brand); color:white; }
+.ctrl-val-op { font-size:1.4rem; font-weight:700; color:var(--brand); min-width:4.5rem; text-align:center; font-family:'DM Mono',monospace; }
+.op-sep { width:1px; background:var(--brand-mid); align-self:stretch; opacity:0.4; }
+.impact-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.impact-card.highlight { border-color:var(--brand); }
+.impact-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.75rem; }
+.impact-compare { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+.impact-before, .impact-after { text-align:center; flex:1; }
+.impact-arrow { font-size:1.2rem; color:var(--brand); }
+.impact-val { font-size:1.6rem; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1; }
+.impact-val.before { color:var(--gray); }
+.impact-val.after { color:var(--green); }
+.impact-sub { font-size:0.72rem; color:var(--gray); margin-top:0.3rem; }
+.impact-delta { font-size:0.78rem; font-weight:700; background:var(--green-light); color:var(--green); padding:0.25rem 0.65rem; border-radius:20px; display:inline-block; }
+.scale-card { background:var(--gray-light); border-radius:12px; padding:1.25rem; text-align:center; }
+.scale-card.featured { background:var(--brand-light); border:1.5px solid var(--brand-mid); }
+.scale-val { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--brand); letter-spacing:-0.03em; }
+.scale-label { font-size:0.78rem; color:var(--gray); margin-top:0.3rem; line-height:1.4; }
+.time-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.25rem; }
+.time-icon { font-size:1.4rem; margin-bottom:0.5rem; }
+.time-title { font-size:0.9rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+.time-desc { font-size:0.78rem; color:var(--gray); line-height:1.45; }
+.methods-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.method-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; overflow:hidden; }
+.method-head { background:var(--brand); color:white; padding:0.875rem 1rem; font-weight:700; font-size:0.9rem; }
+.method-body { padding:1rem; }
+.method-desc { font-size:0.8rem; color:var(--gray); margin-bottom:0.875rem; line-height:1.5; font-weight:500; text-align:center; }
+.rating-row { display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; padding:0.25rem 0; }
+.rating-label { color:var(--gray); }
+.method-divider { border:none; border-top:1px solid var(--gray-border); margin:0.75rem 0; }
+.vant { font-size:0.78rem; color:var(--green); font-weight:600; margin-bottom:0.2rem; }
+.risco { font-size:0.78rem; color:var(--ch-orange); font-weight:600; margin-bottom:0.2rem; margin-top:0.5rem; }
+.method-text { font-size:0.76rem; color:var(--gray); line-height:1.45; }
+.demo-cta { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-radius:16px; padding:2.5rem; text-align:center; color:white; margin-top:2rem; }
+.demo-cta h3 { font-size:1.4rem; font-weight:700; margin-bottom:0.5rem; }
+.demo-cta p { opacity:0.85; font-size:0.9rem; margin-bottom:1.5rem; }
+.demo-btn { display:inline-block; background:white; color:var(--brand-dark); font-weight:700; font-size:0.9rem; padding:0.875rem 2rem; border-radius:50px; cursor:pointer; transition:all 0.2s; border:none; font-family:'DM Sans',sans-serif; }
+.demo-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,0,0,0.15); }
+@media(max-width:768px) {
+  .hero-grid, .hero-grid.cols-4 { grid-template-columns:1fr 1fr; }
+  .bar-label { width:140px; font-size:0.72rem; }
+  .audit-grid { grid-template-columns:1fr; }
+  .methods-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="logos">
+    <img src="data:image/png;base64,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" alt="Soutag" class="logo-img-soutag">
+    <div class="logo-sep"></div>
+    <img src="data:image/png;base64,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" alt="Cloud Humans" class="logo-img-ch">
+  </div>
+  <div class="header-badge">Diagnóstico v2 · 350 tickets úteis</div>
+</header>
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão Geral</button>
+  <button class="nav-tab" onclick="showTab('composicao',this)">Composição da Base</button>
+  <button class="nav-tab" onclick="showTab('impacto',this)">Impacto Operacional</button>
+  <button class="nav-tab" onclick="showTab('operacao',this)">Alinhamento Operacional</button>
+  <button class="nav-tab" onclick="showTab('auditoria',this)">Amostras de Auditoria</button>
+</nav>
+<main class="main">
+
+<div id="visao-geral" class="tab-content active">
+  <div class="section-header">
+    <div class="section-title">Diagnóstico de Automação — Soutag</div>
+    <div class="section-subtitle">350 tickets resolvidos úteis · canal WhatsApp · 22 TAGs acionáveis mapeadas · filtro de ruído pré-aplicado</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="sc-sel-row">
+    <span style="font-size:0.8rem;font-weight:600;color:var(--gray)">Cenário:</span>
+    <button class="sc-sel-btn" id="sel-Conservador" onclick="setScenario('Conservador')">Conservador</button>
+    <button class="sc-sel-btn active" id="sel-Realista" onclick="setScenario('Realista')">Realista</button>
+    <button class="sc-sel-btn" id="sel-Otimista" onclick="setScenario('Otimista')">Otimista</button>
+  </div>
+  <div class="hero-grid">
+    <div class="hero-card featured">
+      <div class="label">Teto de Automação</div>
+      <div class="value" id="hero-teto">82%</div>
+      <div class="sub" id="hero-teto-sub">Cenário Realista</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Tickets úteis</div>
+      <div class="value">350</div>
+      <div class="sub">ruído pré-filtrado da amostra</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Conteúdo</div>
+      <div class="value" style="color:var(--brand)">27%</div>
+      <div class="sub">96 tickets · <span id="teto-c" style="font-weight:700;color:var(--brand)">teto 100%</span></div>
+      <div class="accent-bar" style="background:var(--brand)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Edição</div>
+      <div class="value" style="color:var(--ch-orange)">24%</div>
+      <div class="sub">84 tickets · <span id="teto-e" style="font-weight:700;color:var(--ch-orange)">teto 65%</span></div>
+      <div class="accent-bar" style="background:var(--ch-orange)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Visualização</div>
+      <div class="value" style="color:var(--blue)">17%</div>
+      <div class="sub">60 tickets · <span id="teto-v" style="font-weight:700;color:var(--blue)">teto 75%</span></div>
+      <div class="accent-bar" style="background:var(--blue)"></div>
+    </div>
+  </div>
+  <div class="brand-info-box">
+    <span style="font-size:1.2rem">⛽</span>
+    <div>
+      <strong>Sobre a análise:</strong> Soutag (soutag.com.br) é um app para motoristas profissionais com benefícios em combustível — +70 mil motoristas ativos em MG, BA, ES e DF. Assinatura gratuita, preços exclusivos, promoções, sorteios de tanques grátis e grupos regionais de WhatsApp. Amostra de 350 tickets RESOLVIDOS e ÚTEIS (filtramos previamente 135+ mensagens de ruído — agradecimentos, anexos isolados, menu pickers — que não representam dúvida ou problema real).
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title" style="font-size:1.15rem">Distribuição por tipo de atendimento</div>
+    <div class="section-subtitle">Como os 350 tickets úteis se dividem</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="hero-grid cols-4">
+    <div class="hero-card">
+      <div class="label">Conteúdo (FAQ)</div>
+      <div class="value" style="color:var(--brand)">96</div>
+      <div class="sub">27% · 100% automatizáveis</div>
+      <div class="accent-bar" style="background:var(--brand)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Edição (sistema)</div>
+      <div class="value" style="color:var(--ch-orange)">84</div>
+      <div class="sub">24% · exige integração API</div>
+      <div class="accent-bar" style="background:var(--ch-orange)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Visualização (consulta)</div>
+      <div class="value" style="color:var(--blue)">60</div>
+      <div class="sub">17% · read-only API</div>
+      <div class="accent-bar" style="background:var(--blue)"></div>
+    </div>
+    <div class="hero-card featured">
+      <div class="label">Top 3 TAGs acionáveis</div>
+      <div class="value" style="color:white">162</div>
+      <div class="sub">46% · Cadastro veículo, Promoções, Grupo</div>
+      <div class="accent-bar"></div>
+    </div>
+  </div>
+  <div class="brand-info-box" style="border-left-color:var(--accent);background:#FFF0E8;color:var(--dark)">
+    <span style="font-size:1.2rem">🎯</span>
+    <div>
+      <strong>Leitura principal:</strong> Cadastro/troca de veículo lidera com 67 tickets (19%) — self-service com OCR de placa elimina a maioria. Promoções e Grupo regional somam 74 tickets (21%) — fluxos totalmente automatizáveis com FAQ + bot scriptado. Problema técnico no app, SMS que não chega, Missão/Nível, Pagamento/Carteira e Posto não aceita totalizam 67 tickets (19%) — cada um tem playbook específico. <strong>Juntas, as 7 primeiras TAGs concentram 76% do volume útil.</strong>
+    </div>
+  </div>
+</div>
+
+<div id="composicao" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Composição da Base de Suporte</div>
+    <div class="section-subtitle">Top 12 TAGs · 350 tickets úteis (ruído pré-filtrado)</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="comp-section">
+    <div class="comp-title">Principais temas de atendimento Soutag</div>
+    <div class="comp-sub">Ordenado por volume · % sobre 350 tickets úteis</div>
+    
+    <div class="bar-row">
+      <div class="bar-label">Cadastro/troca de veículo</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--ch-orange)"><span>67 tickets</span></div></div>
+      <div class="bar-pct">19.1%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Outros</div>
+      <div class="bar-track"><div class="bar-fill" style="width:85.1%;background:#9ca3af"><span>57 tickets</span></div></div>
+      <div class="bar-pct">16.3%</div>
+      <div class="bar-tag outros">Outros</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Promoções / Preço</div>
+      <div class="bar-track"><div class="bar-fill" style="width:56.7%;background:var(--brand)"><span>38 tickets</span></div></div>
+      <div class="bar-pct">10.9%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Grupo regional WhatsApp</div>
+      <div class="bar-track"><div class="bar-fill" style="width:53.7%;background:var(--brand)"><span>36 tickets</span></div></div>
+      <div class="bar-pct">10.3%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Pesquisa semanal / NPS</div>
+      <div class="bar-track"><div class="bar-fill" style="width:41.8%;background:var(--red)"><span>28 tickets</span></div></div>
+      <div class="bar-pct">8.0%</div>
+      <div class="bar-tag ruido">Ruído</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Posto não aceita / falta posto</div>
+      <div class="bar-track"><div class="bar-fill" style="width:40.3%;background:var(--blue)"><span>27 tickets</span></div></div>
+      <div class="bar-pct">7.7%</div>
+      <div class="bar-tag visualizacao">Visualização</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Atendimento humano sem contexto textual claro</div>
+      <div class="bar-track"><div class="bar-fill" style="width:35.8%;background:#9ca3af"><span>24 tickets</span></div></div>
+      <div class="bar-pct">6.9%</div>
+      <div class="bar-tag outros">Outros</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Envio de print/mídia (cadastro)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:20.9%;background:var(--blue)"><span>14 tickets</span></div></div>
+      <div class="bar-pct">4.0%</div>
+      <div class="bar-tag visualizacao">Visualização</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Problema técnico no app</div>
+      <div class="bar-track"><div class="bar-fill" style="width:14.9%;background:var(--blue)"><span>10 tickets</span></div></div>
+      <div class="bar-pct">2.9%</div>
+      <div class="bar-tag visualizacao">Visualização</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Pagamento / Carteira / Estorno</div>
+      <div class="bar-track"><div class="bar-fill" style="width:10.4%;background:var(--ch-orange)"><span>7 tickets</span></div></div>
+      <div class="bar-pct">2.0%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Sorteio / Tanque grátis</div>
+      <div class="bar-track"><div class="bar-fill" style="width:10.4%;background:var(--brand)"><span>7 tickets</span></div></div>
+      <div class="bar-pct">2.0%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">Código SMS não chega</div>
+      <div class="bar-track"><div class="bar-fill" style="width:10.4%;background:var(--ch-orange)"><span>7 tickets</span></div></div>
+      <div class="bar-pct">2.0%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:1.5rem">
+    <strong>✓ Oportunidade:</strong> Cadastro/troca de veículo, Promoções/Preço, Grupo regional, Posto não aceita e Envio de print/mídia somam <strong>182 tickets (52%)</strong> — todos com playbook claro e automação factível. Primeira onda de automação atinge teto de 82% no cenário realista.
+  </div>
+</div>
+
+<div id="impacto" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Impacto Operacional</div>
+    <div class="section-subtitle">O que muda na operação Soutag com a ClaudIA — ajuste os valores conforme sua realidade</div>
+    <div class="section-rule"></div>
+  </div>
+  <div style="background:var(--brand-light);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center">
+    <div style="font-size:0.875rem;font-weight:600;color:var(--brand-dark);flex:1;min-width:160px">
+      Contexto da operação
+      <span style="display:block;font-size:0.75rem;font-weight:400;color:var(--brand);margin-top:0.2rem">Ajuste para refletir sua realidade</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">1ª resposta (h)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('ttr',-1)">−</button>
+        <div class="ctrl-val-op" id="op-ttr">2</div>
+        <button class="ctrl-btn" onclick="changeOp('ttr',+1)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">horas atualmente</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">Resolução (h)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('trt',-2)">−</button>
+        <div class="ctrl-val-op" id="op-trt">8</div>
+        <button class="ctrl-btn" onclick="changeOp('trt',+2)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">horas atualmente</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">CSAT atual (%)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('csat',-5)">−</button>
+        <div class="ctrl-val-op" id="op-csat">80</div>
+        <button class="ctrl-btn" onclick="changeOp('csat',+5)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">% satisfação hoje</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">Tickets/mês</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('vol',-500)">−</button>
+        <div class="ctrl-val-op" id="op-vol">3,500</div>
+        <button class="ctrl-btn" onclick="changeOp('vol',+500)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">±500 por clique</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem" id="metricsGrid"></div>
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--brand);border-radius:2px"></span>
+      Capacidade de Escala sem Contratar
+    </div>
+    <div id="scaleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--brand);border-radius:2px"></span>
+      O que o time Soutag ganha com esse tempo
+    </div>
+    <div id="timeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+  <div class="info-box">
+    <strong>✓ Perspectiva:</strong> Com 91% dos tickets úteis resolvidos pela ClaudIA no cenário Realista + ruído automaticamente filtrado, o time Soutag (Nah, Lidiane, Valeria, Juliana, Marcelly, Anne, Sara, Ryan) passa a focar exclusivamente nos <strong id="humanTickets">…</strong> tickets que realmente exigem julgamento humano — pagamento/carteira com erro, missões zeradas, pausa operacional com acidente, parcerias B2B.
+  </div>
+</div>
+
+<div id="operacao" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Alinhamento da Operação — Estratégia de Conteúdo</div>
+    <div class="section-subtitle">4 abordagens para criar a base de conhecimento que alimenta a ClaudIA · cada uma com trade-offs diferentes</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="methods-grid">
+    <div class="method-card">
+      <div class="method-head">Extração de Tickets</div>
+      <div class="method-body">
+        <div class="method-desc">Agrupa padrões de P&amp;R das interações reais a partir de IA Cloud Humans</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐🕐☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤👤☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Rápida construção · já temos 48 conteúdos mapeados</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Precisa de curadoria · pode ter alucinação</div>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="method-head">Central de Ajuda</div>
+      <div class="method-body">
+        <div class="method-desc">Scraping da FAQ existente do site soutag.com.br</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐☆☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤☆☆☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Playground em 1 semana · Atualização automática</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Não captura como o motorista pergunta</div>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="method-head">PDFs / Manuais</div>
+      <div class="method-body">
+        <div class="method-desc">Transformar manuais internos e treinamentos em conteúdo para ClaudIA</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐⭐☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤☆☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Usa conteúdo existente · sem retrabalho</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Não captura tom do motorista · ajustes do time</div>
+      </div>
+    </div>
+    <div class="method-card" style="border-color:var(--brand);box-shadow:0 4px 16px rgba(0,0,0,0.08)">
+      <div class="method-head" style="background:var(--brand-dark)">Criar Manual ★</div>
+      <div class="method-body">
+        <div class="method-desc">Construir P&amp;R a partir do conhecimento do time Soutag</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐⭐⭐</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐🕐🕐☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤👤👤☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Melhor controle sobre tom de voz Soutag</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Time-to-value mais demorado</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>✓ Recomendação para Soutag:</strong> Combinar <strong>Extração de Tickets</strong> para quick wins (os 48 conteúdos mapeados neste diagnóstico cobrem Cadastro de Veículo, Grupo Regional, Promoções, Postos, Missões — ~76% do volume útil) com <strong>Criação Manual</strong> das FAQs específicas do negócio (regras de preço surpresa, fases VIP, sorteios, fluxos de pausa empática). Primeira onda em 3 semanas, cobertura máxima em 6 semanas.
+  </div>
+  <div class="demo-cta">
+    <h3>Próximo passo: Demo ao vivo</h3>
+    <p>Apresentamos a ClaudIA funcionando com casos reais do suporte Soutag.<br>As TAGs scriptadas (Grupo regional, Promoções, Cadastro veículo) já são cobertas pela base — você vê em ação antes de decidir.</p>
+    <button class="demo-btn">Agendar demonstração →</button>
+  </div>
+</div>
+
+<div id="auditoria" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Amostras de Auditoria</div>
+    <div class="section-subtitle">8 tickets reais auditados · casos representativos das principais TAGs Soutag</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="audit-grid">
+    
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Cadastro/troca de veículo</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Ae tenho q add o veículo a diesel pra depois excluir o veículo flex né isso</div>
+            <div class="msg-who">Motorista (henrique)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Isso.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Edição pura — requer alteração no cadastro do veículo. Self-service com OCR de placa resolve 65-85% dos casos. Alto volume: 67 tickets (19%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Grupo regional WhatsApp</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Distrito Federal Brasília e Região / Motorista de app</div>
+            <div class="msg-who">Motorista (Victor)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Ótima escolha 👏 Valeu pela confirmação! Aqui está o link do grupo: chat.whatsapp.com/GDkrRpk2VVP...</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Fluxo 100% scriptado — região → link. Já é bot hoje, automação completa. 36 tickets (10%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Promoções / Preço</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Quando faltava 9 litros para desbloquear o preço surpresa, zera tudo</div>
+            <div class="msg-who">Motorista (Francinaldo)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Oi Francinaldo! Preciso informar que estamos verificando com o time responsável.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Dúvida específica sobre regra de preço surpresa — FAQ resolve. 38 tickets (11%) envolvem preços e promoções.</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Posto não aceita / falta posto</span>
+        <span class="ticket-badge visualizacao">🔵 Visualização</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Maioria dos postos não aceita mais o aplicativo — trabalho no Gama, Santa Maria e plano piloto</div>
+            <div class="msg-who">Motorista (Raul)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Enquanto trabalhamos para isso, te convido a ficar de olho em nosso aplicativo, principalmente na opção POSTOS.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Reporte valioso de cobertura de rede — automação registra com geolocalização e vira intelligence. 27 tickets (8%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Pagamento / Carteira / Estorno</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Ontem tive um problema no posto, abasteci e paguei pela carteira mas o valor foi dobrado</div>
+            <div class="msg-who">Motorista (Thiago)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Olá Thiago, bom dia! Vamos conferir o histórico da sua carteira e processar o estorno.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Requer consulta + estorno no gateway. ClaudIA com integração resolve 65% dos casos sem humano. 7 tickets (2%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Missão / Nível / Cashback</span>
+        <span class="ticket-badge visualizacao">🔵 Visualização</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">bom dia, minha missão de abastecer 100 litros zerou pq? tem q ter um prazo</div>
+            <div class="msg-who">Motorista (Leonardo)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Obrigada pelo seu feedback! Essa sugestão já está sendo avaliada pelo time responsável.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Dúvida recorrente sobre regras de gamificação — FAQ + consulta ao status da missão resolve. 6 tickets (2%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Código SMS não chega</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Não estou recebendo o código por SMS para acessar o Aplicativo, pode me ajudar?</div>
+            <div class="msg-who">Motorista (Helmer)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Bem-vindo(a) à Soutag! Vamos ajudar — reenvio do código por canal alternativo.</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Bloqueio de acesso frustra o motorista. Automação: reenvio via WhatsApp ou e-mail. 7 tickets (2%).</div>
+      </div>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Pausa operacional (motorista)</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row"><div>
+            <div class="msg-bubble client">Sofri um pequeno acidente, então tive que deixar meu carro na oficina.</div>
+            <div class="msg-who">Motorista (NEVES)</div>
+          </div></div>
+          <div class="msg-row right"><div>
+            <div class="msg-bubble agent">Muito obrigada pela resposta, Godofredo! Meu nome é Lidiane. Desejo que tudo se resolva por aí o mais breve possível, volte pra pista em segurança. Conte com a Soutag! 🧡</div>
+            <div class="msg-who" style="text-align:right">Suporte Soutag</div>
+          </div></div>
+        </div>
+        <div class="ticket-why"><strong>Leitura:</strong> Fluxo empático — bot pausa metas/assinatura, agenda follow-up. 3 tickets (1%) mas impacto reputacional alto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:1.5rem">
+    <strong>✓ Padrão observado:</strong> Atendimento Soutag é fortemente humano hoje (Nah, Lidiane, Valeria, Juliana, Marcelly, Anne). Mesmo casos 100% scriptados (grupo regional, onboarding) passam pelo humano. Com ClaudIA + CloudChat: bot resolve TAGs acionáveis 24/7, humano foca em casos complexos (pagamento/carteira, missão zerada, pausa operacional com acidente, parceria B2B) — onde empatia ou negociação importa.
+  </div>
+</div>
+
+</main>
+<script>
+const TETOS = {
+  Conservador: { c:1.00, e:0.50, v:0.60 },
+  Realista:    { c:1.00, e:0.65, v:0.75 },
+  Otimista:    { c:1.00, e:0.85, v:0.85 },
+};
+const TETO_POND = { Conservador:72, Realista:82, Otimista:91 };
+const IA_REALISTA = TETO_POND.Realista / 100;
+let op = { ttr:2, trt:8, csat:80, vol:3500 };
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'impacto') renderImpact();
+}
+function setScenario(name) {
+  document.querySelectorAll('.sc-sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sel-'+name).classList.add('active');
+  const t = TETOS[name];
+  document.getElementById('hero-teto').textContent     = TETO_POND[name] + '%';
+  document.getElementById('hero-teto-sub').textContent = 'Cenário ' + name;
+  document.getElementById('teto-c').textContent        = 'teto ' + Math.round(t.c*100) + '%';
+  document.getElementById('teto-e').textContent        = 'teto ' + Math.round(t.e*100) + '%';
+  document.getElementById('teto-v').textContent        = 'teto ' + Math.round(t.v*100) + '%';
+}
+function fmt(n) { return n.toLocaleString('pt-BR'); }
+function changeOp(key, d) {
+  const limits = { ttr:[1,48], trt:[2,168], csat:[10,100], vol:[500,100000] };
+  op[key] = Math.max(limits[key][0], Math.min(limits[key][1], op[key]+d));
+  renderImpact();
+}
+function renderImpact() {
+  const iaVol  = Math.round(op.vol * IA_REALISTA);
+  const human  = op.vol - iaVol;
+  const trtIA  = Math.max(1, Math.round(op.trt * 0.25));
+  const csatIA = Math.min(98, Math.round(op.csat * 1.15));
+  const pctFree= Math.round((iaVol / op.vol) * 100);
+  document.getElementById('op-ttr').textContent  = op.ttr;
+  document.getElementById('op-trt').textContent  = op.trt;
+  document.getElementById('op-csat').textContent = op.csat;
+  document.getElementById('op-vol').textContent  = fmt(op.vol);
+  if (document.getElementById('humanTickets'))
+    document.getElementById('humanTickets').textContent = fmt(human);
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="impact-card highlight">
+      <div class="impact-label">⚡ Tempo de 1ª Resposta</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.ttr}h</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">&lt;5min</div><div class="impact-sub">Com ClaudIA 24/7</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ ${Math.round(op.ttr*60/5)}x mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">🕐 Tempo de Resolução</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.trt}h</div><div class="impact-sub">Hoje (média)</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${trtIA}h</div><div class="impact-sub">Tickets automatizados</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ 75% mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">😊 CSAT Estimado</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.csat}%</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${csatIA}%</div><div class="impact-sub">Projeção com ClaudIA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↑ +${csatIA - op.csat}pp de satisfação</span></div>
+    </div>
+    <div class="impact-card highlight">
+      <div class="impact-label">🤖 Tickets Resolvidos pela ClaudIA</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">0</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${fmt(iaVol)}</div><div class="impact-sub">Por mês</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">${pctFree}% do volume total</span></div>
+    </div>`;
+  const volX15 = Math.round(op.vol * 1.5);
+  const volX2  = op.vol * 2;
+  const volX3  = op.vol * 3;
+  document.getElementById('scaleGrid').innerHTML = `
+    <div class="scale-card">
+      <div class="scale-val">+50%</div>
+      <div class="scale-label">${fmt(volX15)} tickets/mês<br>sem novo headcount</div>
+    </div>
+    <div class="scale-card featured">
+      <div class="scale-val">2×</div>
+      <div class="scale-label">${fmt(volX2)} tickets/mês<br>mesma equipe</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-val">3×</div>
+      <div class="scale-label">${fmt(volX3)} tickets/mês<br>com pequeno reforço</div>
+    </div>`;
+  document.getElementById('timeGrid').innerHTML = `
+    <div class="time-card">
+      <div class="time-icon">⏱️</div>
+      <div class="time-title">${fmt(Math.round(pctFree * op.vol * 0.1))}h liberadas/mês</div>
+      <div class="time-desc">Horas que o time Soutag para de gastar em grupo regional, cadastro de veículo e FAQ repetitivos — passa a usar em casos complexos.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-icon">🎯</div>
+      <div class="time-title">Foco em casos críticos</div>
+      <div class="time-desc">Os ${fmt(human)} tickets humanos/mês recebem atenção total — pagamento/carteira, missão zerada, pausa por acidente, parceria B2B.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-icon">📈</div>
+      <div class="time-title">Atendimento 24/7</div>
+      <div class="time-desc">Motorista abastece em qualquer horário — ClaudIA responde fora do expediente (09h-18h), ampliando satisfação e retenção.</div>
+    </div>`;
+}
+renderImpact();
+</script>
+</body>
+</html>
